@@ -1,8 +1,11 @@
 package ro.ucv.inf.ead.jpa;
 
-import javax.persistence.EntityManager;
-import javax.persistence.EntityManagerFactory;
-import javax.persistence.Persistence;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
 
 import ro.ucv.inf.ead.jpa.model.Address;
 import ro.ucv.inf.ead.jpa.model.Course;
@@ -10,53 +13,54 @@ import ro.ucv.inf.ead.jpa.model.Phone;
 import ro.ucv.inf.ead.jpa.model.Student;
 
 public class JPAApplicationAdd {
+
+  private static final Logger logger = LoggerFactory.getLogger(JPAApplicationAdd.class);
+
   public static void main(String[] args) {
-    EntityManagerFactory emf = Persistence.createEntityManagerFactory("student-punit");
-    EntityManager em = emf.createEntityManager();
+    // try-with-resources automatically closes both EntityManagerFactory and EntityManager
+    try (EntityManagerFactory emf = Persistence.createEntityManagerFactory("student-punit");
+        EntityManager em = emf.createEntityManager()) {
 
-    try {
-      System.out.println("Adding students - Begin Transaction");
-      em.getTransaction().begin();
-      Student student = new Student("Mihai", "Computer Science");
+      try {
+        logger.info("Adding students - Begin Transaction");
+        em.getTransaction().begin();
 
-      Address address = new Address();
-      address.setCity("Craiova");
-      address.setAddress("A.I. Cuza, 13");
+        Student student = new Student("Mihai", "Computer Science");
 
-      em.persist(address);
-      student.setAddress(address);
+        Address address = new Address();
+        address.setCity("Craiova");
+        address.setAddress("A.I. Cuza, 13");
+        // CascadeType.ALL on Student.address automatically persists the Address entity
+        student.setAddress(address);
 
-      // Add few courses.
-      Course course1 = new Course("Data Mining");
-      em.persist(course1);
+        // Persist courses explicitly (ManyToMany only cascades PERSIST and MERGE, which also works via student)
+        Course course1 = new Course("Data Mining");
+        em.persist(course1);
 
-      Course course2 = new Course("Oriented Object Programming");
-      em.persist(course2);
+        Course course2 = new Course("Object-Oriented Programming");
+        em.persist(course2);
 
-      student.getCourses().add(course1);
-      student.getCourses().add(course2);
+        // Use helper methods to synchronize both sides of the bidirectional associations
+        student.addCourse(course1);
+        student.addCourse(course2);
 
-      
-      Phone phone1 = new Phone();
-      phone1.setNumber("2222221");
-      phone1.setType("Vodafone");     
-      phone1.setStudent(student);
-     // em.persist(phone1);
-      student.getPhones().add(phone1);
-      
-      em.persist(student);
-      em.getTransaction().commit();
-      System.out.println("Adding students - End Transaction");
+        Phone phone1 = new Phone();
+        phone1.setNumber("2222221");
+        phone1.setType("Vodafone");
+        // CascadeType.ALL on Student.phones automatically persists phone1
+        student.addPhone(phone1);
 
-    } catch (Exception e) {
-      System.err.println("Adding students - Rollback. Error: " + e.getMessage());
-      // e.printStackTrace();
-      em.getTransaction().rollback();
-    } finally {
-      em.close();
-      emf.close();
+        em.persist(student);
+        em.getTransaction().commit();
+        logger.info("Adding students - End Transaction");
+
+      } catch (Exception e) {
+        logger.error("Adding students - Rollback. Error: {}", e.getMessage(), e);
+        // Check isActive() because Hibernate automatically rolls back if commit() fails
+        if (em.getTransaction().isActive()) {
+          em.getTransaction().rollback();
+        }
+      }
     }
-
   }
-
 }
