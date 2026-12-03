@@ -3,25 +3,25 @@
   xmlns:context="http://www.springframework.org/schema/context"
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
   xmlns:mvc="http://www.springframework.org/schema/mvc"
-  xsi:schemaLocation="http://www.springframework.org/schema/beans
-        http://www.springframework.org/schema/beans/spring-beans.xsd
-        http://www.springframework.org/schema/mvc
-        http://www.springframework.org/schema/mvc/spring-mvc.xsd
-        http://www.springframework.org/schema/context
-        http://www.springframework.org/schema/context/spring-context.xsd ">
+  xsi:schemaLocation="
+        http://www.springframework.org/schema/beans https://www.springframework.org/schema/beans/spring-beans.xsd
+        http://www.springframework.org/schema/mvc https://www.springframework.org/schema/mvc/spring-mvc.xsd
+        http://www.springframework.org/schema/context https://www.springframework.org/schema/context/spring-context.xsd">
 
-  <!-- Get all the @Controller annotated classes accessible as beans--> 
+  <!-- Scans @Controller annotated classes in the web layer -->
   <context:component-scan base-package="ro.ucv.inf.ead.helloworld.web" />
-  
-  <!-- Configure a ViewResolver to find our JSPs -->	
+
+  <!-- Configures a ViewResolver to resolve logical view names to JSP files -->
   <bean class="org.springframework.web.servlet.view.InternalResourceViewResolver">
-    <property name="viewClass" value="org.springframework.web.servlet.view.JstlView"/>
+    <property name="viewClass" value="org.springframework.web.servlet.view.JstlView" />
     <property name="prefix" value="/WEB-INF/jsp/" />
     <property name="suffix" value=".jsp" />
   </bean>
 
-  <!-- Map static resources like css, js or images -->
+  <!-- Maps static resources (CSS, JS, images) -->
   <mvc:resources mapping="/resources/**" location="/resources/" />
 
+  <!-- Enables Spring MVC @Controller programming model (@RequestMapping, @GetMapping, validation, etc.) -->
   <mvc:annotation-driven />
+
 </beans>

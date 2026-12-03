@@ -1,50 +1,63 @@
-Spring MVC - Hello World
-==========================
-In this example is implemented a simple _"Hello World"_ using [Spring MVC](https://docs.spring.io/spring/docs/current/spring-framework-reference/html/mvc.html).
+# Spring MVC - Hello World
 
-Requirements
-------------
-In order to compile and run this application the following software are needed:
+This example demonstrates a simple **"Hello World"** web application built with [Spring MVC 7](https://docs.spring.io/spring-framework/reference/web/webmvc.html) and **Jakarta EE 10** (Servlet 6.0, JSP 3.1, JSTL 3.0).
 
-* JDK 1.8 +
-* [Apache Maven](https://maven.apache.org) 
-* [Apache Tomcat](https://tomcat.apache.org)
-* [Spring Tool Suite](https://spring.io/tools)
+## Requirements
 
-Compile and run application
-----------------------------
-After you download the project in order to compile project and run the application the following operations must be performed.  
+In order to compile and run this application, the following software is required:
 
-### Using Maven
-To compile project using the Apache Maven execute:
-``` bat
-cd /d  d:\workspace\springmvc-helloworld
+* **JDK 17+** (Java 17 or newer)
+* [Apache Maven](https://maven.apache.org/) 3.9+
+* [Apache Tomcat](https://tomcat.apache.org/) **10.1+** (or Tomcat 11)
+* [Spring Tool Suite (STS)](https://spring.io/tools) or any Java IDE with Maven support
+
+## Compile and Run the Application
+
+After downloading or cloning the project, you can build and run it either from the command line using Maven or directly inside Spring Tool Suite.
+
+### 1. Using Maven
+
+#### Build the WAR archive
+To compile the project and package it as a `.war` file, run:
+
+```bat
+cd /d d:\workspace\springmvc-helloworld
 mvn clean package
 ```
-This command produce the `helloworld.war` archive that can be deployed in any servlet container like Tomcat, Jetty, etc.  
 
-For example, to deploy this application into Tomcat Server just copy the `springmvc-helloworld.war` in `tomcat-install-directory\webapps` and start the server using following command:
+This command generates `target/springmvc-helloworld.war`, which can be deployed to any Jakarta EE 10+ compatible servlet container (such as Apache Tomcat 10.1+ or Eclipse Jetty 12).
 
-``` bat
+To deploy it manually to Tomcat, copy `target/springmvc-helloworld.war` into `tomcat-install-directory\webapps` and start the server:
+
+```bat
 cd /d tomcat-install-directory\bin
-start.bat
+startup.bat
 ```
 
-Alternatively, you can run the application using Maven Tomcat plugin:
+Once started, access the application at: [http://localhost:8080/springmvc-helloworld/](http://localhost:8080/springmvc-helloworld/)
 
-``` bat
-cd /d  d:\workspace\springmvc-helloworld
-mvn tomcat7:run
+#### Run directly with Embedded Jetty 12
+Alternatively, you can start the application directly without installing an external server using the configured **Eclipse Jetty 12 (`ee10`)** Maven plugin:
+
+```bat
+cd /d d:\workspace\springmvc-helloworld
+mvn jetty:run
 ```
-This command launches _Maven Embeded Tomcat_ and next, open in your favorite browser the following address: [http://localhost:8000/springmvc-helloworld/](http://localhost:8000/springmvc-helloworld/).
 
+This starts the embedded Jetty server on port `8000` (with automatic hot-redeploy every 2 seconds). Open your browser and navigate to:
 
-### Using Spring Tool Suite
+* [http://localhost:8000/springmvc-helloworld/](http://localhost:8000/springmvc-helloworld/)
 
-To compile and run the project using STS you must perform the following steps:
+---
 
-* Import the project:
- - `File -> Import -> Import Existing Maven Projects`
- -  Select the folder where is located the `springmvc-helloworld` project (e.g. `d:\workspace\springmvc-helloworld`)
-* Run the project:
- - From the `Package Explorer` view select the  `springmvc-helloworld` project, right click and select `Run As -> Run on Server`
+### 2. Using Spring Tool Suite (STS)
+
+To import and run the project inside STS on **Apache Tomcat 10.1+**:
+
+1. **Import the project:**
+   * Go to `File -> Import -> Maven -> Existing Maven Projects`
+   * Select the root folder of the `springmvc-helloworld` project (e.g., `d:\workspace\springmvc-helloworld`) and click **Finish**.
+2. **Run on Tomcat Server:**
+   * In the `Package Explorer` view, right-click on the `springmvc-helloworld` project.
+   * Select `Run As -> Run on Server`, choose your configured **Tomcat v10.1 Server**, and click **Finish**.
+   * Access the application at [http://localhost:8080/springmvc-helloworld/](http://localhost:8080/springmvc-helloworld/).
