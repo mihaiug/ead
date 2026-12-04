@@ -3,13 +3,13 @@
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>ro.ucv.inf.ead</groupId>
-	<artifactId>springmvc-helloworld</artifactId>
+	<artifactId>springmvc-helloworld-xml</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 
 	<packaging>war</packaging>
 
-	<name>Spring MVC Web Hello World</name>
-	<description>A demo for Spring MVC (Spring 7 &amp; Jakarta EE 10)</description>
+	<name>Spring MVC Web Hello World using XML configuration</name>
+	<description>A demo for Spring MVC (Spring 7 &amp; Jakarta EE 10) using XML configuration</description>
 
 	<organization>
 		<name>Department of Computer Science</name>
@@ -136,5 +136,4 @@
 			</plugin>
 		</plugins>
 	</build>
-
 </project>
