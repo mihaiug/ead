@@ -1,0 +1,139 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<groupId>ro.ucv.inf.ead</groupId>
+	<artifactId>springmvc-helloworld-javaconfig</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+
+	<packaging>war</packaging>
+
+	<name>Spring MVC Web Hello World (Java Config)</name>
+	<description>A demo for Spring MVC using Java Configuration (Spring 7 &amp; Jakarta EE 10)</description>
+
+	<organization>
+		<name>Department of Computer Science</name>
+		<url>http://inf.ucv.ro</url>
+	</organization>
+
+	<properties>
+		<!-- Compiler settings (Spring 7 and Jetty 12 require Java 17+) -->
+		<maven.compiler.release>17</maven.compiler.release>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+		<!-- Spring 7 -->
+		<spring-framework.version>7.0.11</spring-framework.version>
+
+		<!-- Jakarta EE 10 (Servlet 6.0, JSP 3.1 & JSTL 3.0 - Compatible with Tomcat 10.1+ & Jetty 12) -->
+		<servlet-api.version>6.0.0</servlet-api.version>
+		<jsp-api.version>3.1.0</jsp-api.version>
+		<jstl.version>3.0.1</jstl.version>
+
+		<!-- Logging (SLF4J 2.x & Logback) -->
+		<slf4j.version>2.0.19</slf4j.version>
+		<logback.version>1.6.8</logback.version>
+
+		<!-- Maven plugins & Jetty 12 (EE 10) -->
+		<maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
+		<maven-war-plugin.version>3.4.0</maven-war-plugin.version>
+		<jetty-maven-plugin.version>12.0.16</jetty-maven-plugin.version>
+		<jetty.http.port>8000</jetty.http.port>
+	</properties>
+
+	<dependencies>
+		<!-- Jakarta Servlet API (provided by Tomcat 10.1+ / Jetty 12) -->
+		<dependency>
+			<groupId>jakarta.servlet</groupId>
+			<artifactId>jakarta.servlet-api</artifactId>
+			<version>${servlet-api.version}</version>
+			<scope>provided</scope>
+		</dependency>
+
+		<!-- Jakarta Server Pages (JSP) API (provided by container) -->
+		<dependency>
+			<groupId>jakarta.servlet.jsp</groupId>
+			<artifactId>jakarta.servlet.jsp-api</artifactId>
+			<version>${jsp-api.version}</version>
+			<scope>provided</scope>
+		</dependency>
+
+		<!-- Jakarta Standard Tag Library (JSTL) API -->
+		<dependency>
+			<groupId>jakarta.servlet.jsp.jstl</groupId>
+			<artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
+			<version>3.0.0</version>
+		</dependency>
+		<!-- Jakarta Standard Tag Library (JSTL) Implementation (Glassfish) -->
+		<dependency>
+			<groupId>org.glassfish.web</groupId>
+			<artifactId>jakarta.servlet.jsp.jstl</artifactId>
+			<version>${jstl.version}</version>
+		</dependency>
+
+		<!-- Logging with SLF4J & Logback -->
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-api</artifactId>
+			<version>${slf4j.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>ch.qos.logback</groupId>
+			<artifactId>logback-classic</artifactId>
+			<version>${logback.version}</version>
+		</dependency>
+
+		<!-- Spring Framework -->
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-context</artifactId>
+			<version>${spring-framework.version}</version>
+		</dependency>
+
+		<!-- Spring MVC -->
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-webmvc</artifactId>
+			<version>${spring-framework.version}</version>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<finalName>${project.artifactId}</finalName>
+		<plugins>
+			<!-- JDK Compiler Configuration -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<version>${maven-compiler-plugin.version}</version>
+			</plugin>
+
+			<!-- Plugin for packaging the .war file -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-war-plugin</artifactId>
+				<version>${maven-war-plugin.version}</version>
+				<configuration>
+					<!-- Prevents build failure if web.xml is missing (using @WebServlet annotations) -->
+					<failOnMissingWebXml>false</failOnMissingWebXml>
+				</configuration>
+			</plugin>
+
+			<!-- Eclipse Jetty 12 (EE10) Plugin to run the application using: mvn jetty:run -->
+			<plugin>
+				<groupId>org.eclipse.jetty.ee10</groupId>
+				<artifactId>jetty-ee10-maven-plugin</artifactId>
+				<version>${jetty-maven-plugin.version}</version>
+				<configuration>
+					<httpConnector>
+						<port>${jetty.http.port}</port>
+					</httpConnector>
+					<webApp>
+						<contextPath>/${project.artifactId}</contextPath>
+					</webApp>
+					<!-- Scan for file changes every 2 seconds and automatically hot-redeploy -->
+					<scan>2</scan>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+</project>
