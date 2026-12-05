@@ -1,12 +1,11 @@
 package ro.ucv.inf.ead.todo.dto;
 
-import java.util.Date;
-
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import java.time.LocalDate;
 
 import org.springframework.format.annotation.DateTimeFormat;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import ro.ucv.inf.ead.todo.model.Task;
 
 public class TaskDTO {
@@ -18,7 +17,7 @@ public class TaskDTO {
   private String description;
 
   @DateTimeFormat(pattern = "dd-MM-yyyy")
-  private Date dueDate;
+  private LocalDate dueDate;
 
   private Task.Status status;
 
@@ -26,7 +25,6 @@ public class TaskDTO {
   private Long userId;
 
   public TaskDTO() {
-
   }
 
   public Long getId() {
@@ -53,11 +51,11 @@ public class TaskDTO {
     this.description = description;
   }
 
-  public Date getDueDate() {
+  public LocalDate getDueDate() {
     return dueDate;
   }
 
-  public void setDueDate(Date dueDate) {
+  public void setDueDate(LocalDate dueDate) {
     this.dueDate = dueDate;
   }
 

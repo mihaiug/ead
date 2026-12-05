@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+  <!-- 1. Console output -->
+  <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder>
+      <pattern>%d{HH:mm:ss.SSS} %-5level %logger{36} - %msg%n</pattern>
+    </encoder>
+  </appender>
+
+  <!-- 2. Rolling file output (max 10MB per file, keeps last 5 files) -->
+  <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <file>logs/helloworld.log</file>
+    <encoder>
+      <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level %logger{36} - %msg%n</pattern>
+    </encoder>
+    <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+      <fileNamePattern>logs/todo.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+      <maxFileSize>10MB</maxFileSize>
+      <maxHistory>5</maxHistory>
+    </rollingPolicy>
+  </appender>
+
+  <!-- Detailed logs (DEBUG) only for our application classes -->
+  <logger name="ro.ucv.inf.ead" level="DEBUG" />
+  
+  <!-- Framework & Server log levels -->
+  <logger name="org.springframework" level="INFO" />
+  <logger name="org.springframework.web" level="DEBUG" />
+  <logger name="org.eclipse.jetty" level="INFO" />
+  <logger name="org.apache.catalina" level="INFO" />
+
+  <!-- Keep framework logs clean (INFO) -->
+  <root level="INFO">
+    <appender-ref ref="CONSOLE" />
+    <appender-ref ref="FILE" />
+  </root>
+
+</configuration>
