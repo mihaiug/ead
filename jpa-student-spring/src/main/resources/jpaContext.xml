@@ -1,47 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <beans xmlns="http://www.springframework.org/schema/beans"
-	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:tx="http://www.springframework.org/schema/tx"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:tx="http://www.springframework.org/schema/tx"
 	xmlns:context="http://www.springframework.org/schema/context"
-	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
-		http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd
-		http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx.xsd">
+	xsi:schemaLocation="
+		http://www.springframework.org/schema/beans https://www.springframework.org/schema/beans/spring-beans.xsd
+		http://www.springframework.org/schema/context https://www.springframework.org/schema/context/spring-context.xsd
+		http://www.springframework.org/schema/tx https://www.springframework.org/schema/tx/spring-tx.xsd">
 
-	<context:annotation-config />
-	
-	<context:component-scan base-package="ro.ucv.inf.ead.jpa"/>
+	<!-- Scans the base package for @Component, @Service, @Repository, and @Configuration beans
+	     (automatically registers PersistenceAnnotationBeanPostProcessor as well) -->
+	<context:component-scan base-package="ro.ucv.inf.ead.jpa" />
 
-	<bean class="org.springframework.orm.jpa.support.PersistenceAnnotationBeanPostProcessor" />
-
-	<bean id="entityManagerFactory"	class="org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean">
+	<!-- JPA EntityManagerFactory managed by Spring -->
+	<bean id="entityManagerFactory" class="org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean">
 		<property name="persistenceUnitName" value="student-punit" />
 		<property name="dataSource" ref="dataSource" />
+		<!-- Scans @Entity classes directly without needing a separate persistence.xml file -->
+		<property name="packagesToScan" value="ro.ucv.inf.ead.jpa.model" />
+
 		<property name="jpaVendorAdapter">
 			<bean class="org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter">
-				<property name="showSql" value="true" />
+				<!-- Keep showSql false here and control SQL output via hibernate.show_sql or Logback -->
+				<property name="showSql" value="false" />
 			</bean>
 		</property>
-		
-		 <!-- JPA Vendor specific properties -->
+
+		<!-- Hibernate specific properties -->
 		<property name="jpaPropertyMap">
 			<map>
-				<entry key="hibernate.dialect" value="org.hibernate.dialect.MySQL8Dialect" />
-				<entry key="hibernate.hbm2ddl.auto" value="create" /> <!-- Use value="update" if you want to keep existing data -->					
+				<!-- Note: hibernate.dialect is auto-detected in Hibernate 6 +-->
+				<entry key="hibernate.dialect" value="org.hibernate.dialect.MariaDBDialect" />
+				<entry key="hibernate.hbm2ddl.auto" value="create" /> <!-- Use "update" to preserve existing data -->
+				<entry key="hibernate.show_sql" value="false" />
 				<entry key="hibernate.format_sql" value="true" />
-				<entry key="hibernate.show_sql" value="false" /> <!-- Use value="true" if you want to display SQL queries -->
+				<entry key="hibernate.highlight_sql" value="true" />
 			</map>
 		</property>
-
 	</bean>
 
+	<!-- JPA Transaction Manager for @Transactional support -->
 	<bean id="transactionManager" class="org.springframework.orm.jpa.JpaTransactionManager">
-		<property name="entityManagerFactory" ref="entityManagerFactory"/>
+		<property name="entityManagerFactory" ref="entityManagerFactory" />
 	</bean>
-	
-	<tx:annotation-driven transaction-manager="transactionManager"/>
-  
-  <!-- The database connection details -->
+
+	<!-- Enables Spring's annotation-driven transaction management (@Transactional) -->
+	<tx:annotation-driven transaction-manager="transactionManager" />
+
+	<!-- Database connection details (for development/teaching only; use HikariCP in production) -->
 	<bean id="dataSource" class="org.springframework.jdbc.datasource.DriverManagerDataSource">
 		<property name="driverClassName" value="com.mysql.cj.jdbc.Driver" />
-		<property name="url" value="jdbc:mysql://localhost:3306/jpastudent?autoReconnect=true" />
+		<property name="url" value="jdbc:mysql://localhost:3306/db_jpa_student?serverTimezone=UTC&amp;useSSL=false&amp;allowPublicKeyRetrieval=true" />
 		<property name="username" value="root" />
 		<property name="password" value="" />
 	</bean>

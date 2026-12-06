@@ -9,7 +9,7 @@
   <packaging>jar</packaging>
 
   <name>Spring JPA Student Demo Application</name>
-  <description>A demo for JPA API using Spring Framework</description>
+  <description>A demo for Jakarta Persistence (JPA) API using Spring Framework</description>
 
   <organization>
     <name>Department of Computer Science</name>
@@ -17,71 +17,41 @@
   </organization>
 
   <properties>
-    <!-- Generic properties -->
-    <java.version>1.8</java.version>
+    <!--Compiler settings (Spring 7 and Hibernate 7 require Java 17+) -->
+    <maven.compiler.release>17</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-    <!-- Spring -->
-    <spring-framework.version>5.3.39</spring-framework.version>
+    <!-- Spring Framework 7 (Jakarta EE 11) -->
+    <spring-framework.version>7.0.11</spring-framework.version>
 
-    <!-- Persistence -->
-    <hibernate.version>5.6.15.Final</hibernate.version>
-    <jta.version>1.1</jta.version>
-    <mysql-connector-j.version>9.1.0</mysql-connector-j.version>
+    <!-- Jakarta EE 11 & Persistence (JPA 3.2 / Hibernate 7) -->
+    <hibernate.version>7.4.17.Final</hibernate.version>
+    <jakarta.persistence.version>3.2.0</jakarta.persistence.version>
+    <jakarta.annotation.version>3.0.0</jakarta.annotation.version>
+    <jakarta.transaction-api.version>2.0.1</jakarta.transaction-api.version>
+    <mysql-connector-j.version>9.6.0</mysql-connector-j.version>
 
-    <!-- Logging -->
-    <slf4j.version>1.7.25</slf4j.version>
-    <slf4j-log4j12.version>1.7.25</slf4j-log4j12.version>
+    <!-- Logging (SLF4J 2.x + Logback Classic) -->
+    <slf4j.version>2.0.19</slf4j.version>
+    <logback.version>1.6.8</logback.version>
 
-    <!-- Maven plugins -->
-    <maven-compiler-plugin.version>3.10.1</maven-compiler-plugin.version>
-    <exec-maven-plugin.version>3.1.0</exec-maven-plugin.version>
+    <!-- Maven Plugin versions -->
+    <maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
+    <exec-maven-plugin.version>3.5.0</exec-maven-plugin.version>
 
     <!-- The main class -->
     <main.exec.classname>ro.ucv.inf.ead.jpa.JPAApplication</main.exec.classname>
   </properties>
 
   <dependencies>
-
-    <!-- JPA Dependencies -->
-    <dependency>
-      <groupId>org.hibernate</groupId>
-      <artifactId>hibernate-entitymanager</artifactId>
-      <version>${hibernate.version}</version>
-    </dependency>
-    <!-- Java Transaction API Dependencies -->
-    <dependency>
-      <groupId>javax.transaction</groupId>
-      <artifactId>jta</artifactId>
-      <version>${jta.version}</version>
-    </dependency>
-    <!-- JDBC MySQL Connector -->
-    <dependency>
-      <groupId>com.mysql</groupId>
-      <artifactId>mysql-connector-j</artifactId>
-      <version>${mysql-connector-j.version}</version>
-    </dependency>
-    <!-- Logging with SLF4J & LogBack -->
-    <dependency>
-      <groupId>org.slf4j</groupId>
-      <artifactId>slf4j-api</artifactId>
-      <version>${slf4j.version}</version>
-      <scope>compile</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.slf4j</groupId>
-      <artifactId>slf4j-log4j12</artifactId>
-      <version>${slf4j-log4j12.version}</version>
-    </dependency>
-
-    <!-- Spring Framework -->
+    <!-- Spring Framework Core & Context -->
     <dependency>
       <groupId>org.springframework</groupId>
       <artifactId>spring-context</artifactId>
       <version>${spring-framework.version}</version>
     </dependency>
 
-    <!-- JPA Spring Framework Dependencies -->
+    <!-- Spring JDBC & ORM (provides LocalContainerEntityManagerFactoryBean and JpaTransactionManager) -->
     <dependency>
       <groupId>org.springframework</groupId>
       <artifactId>spring-jdbc</artifactId>
@@ -92,7 +62,55 @@
       <artifactId>spring-orm</artifactId>
       <version>${spring-framework.version}</version>
     </dependency>
+
+    <!-- Jakarta Persistence API 3.2 (provides PersistenceConfiguration required by Spring 7) -->
+    <dependency>
+      <groupId>jakarta.persistence</groupId>
+      <artifactId>jakarta.persistence-api</artifactId>
+      <version>${jakarta.persistence.version}</version>
+    </dependency>
+
+    <!-- Jakarta Annotations API 3.0 (@PostConstruct, @PreDestroy, @Resource) -->
+    <dependency>
+      <groupId>jakarta.annotation</groupId>
+      <artifactId>jakarta.annotation-api</artifactId>
+      <version>${jakarta.annotation.version}</version>
+    </dependency>
+
+    <!-- JPA / Hibernate ORM -->
+    <dependency>
+      <groupId>org.hibernate.orm</groupId>
+      <artifactId>hibernate-core</artifactId>
+      <version>${hibernate.version}</version>
+    </dependency>
+
+    <!-- Jakarta Transaction API -->
+    <dependency>
+      <groupId>jakarta.transaction</groupId>
+      <artifactId>jakarta.transaction-api</artifactId>
+      <version>${jakarta.transaction-api.version}</version>
+    </dependency>
+
+    <!-- JDBC MySQL Connector -->
+    <dependency>
+      <groupId>com.mysql</groupId>
+      <artifactId>mysql-connector-j</artifactId>
+      <version>${mysql-connector-j.version}</version>
+    </dependency>
+
+    <!-- Logging with SLF4J 2 & Logback -->
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-api</artifactId>
+      <version>${slf4j.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>ch.qos.logback</groupId>
+      <artifactId>logback-classic</artifactId>
+      <version>${logback.version}</version>
+    </dependency>
   </dependencies>
+
   <build>
     <plugins>
       <!-- Set JDK Compiler Level -->
@@ -101,8 +119,7 @@
         <artifactId>maven-compiler-plugin</artifactId>
         <version>${maven-compiler-plugin.version}</version>
         <configuration>
-          <source>${java.version}</source>
-          <target>${java.version}</target>
+          <release>${maven.compiler.release}</release>
         </configuration>
       </plugin>
 

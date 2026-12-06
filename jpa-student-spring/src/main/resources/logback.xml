@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <!-- Console appender (writes messages to standard console output) -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <!-- Define log pattern with colors for IDE -->
+            <pattern>%d{HH:mm:ss.SSS} %highlight(%-5level) %cyan([%thread]) %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- File appender (writes messages to logs/application.log) -->
+    <appender name="FILE" class="ch.qos.logback.core.FileAppender">
+        <file>logs/jpa-student-spring.log</file>
+        <append>true</append>
+        <encoder>
+            <!-- Define log pattern -->
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- General Hibernate logging. Use INFO for troubleshooting -->
+    <logger name="org.hibernate" level="OFF" />
+    
+    <!-- Log generated SQL statements. Use DEBUG level to display SQL statements. -->
+    <logger name="org.hibernate.SQL" level="OFF" />
+    
+    <!-- Log JDBC bind parameter values (requires TRACE level in Hibernate 6, replaces legacy org.hibernate.type=ALL) -->
+    <logger name="org.hibernate.orm.jdbc.bind" level="OFF" />
+    
+    <!-- Optional: uncomment the line below to also log values extracted from ResultSets -->
+    <!-- <logger name="org.hibernate.orm.jdbc.extract" level="TRACE" /> -->
+
+    <!-- Custom level of detail for the application's package -->
+    <logger name="ro.ucv.inf.ead.jpa" level="INFO" additivity="false">
+        <appender-ref ref="CONSOLE" />
+        <appender-ref ref="FILE" />
+    </logger>
+
+    <!-- Root configuration -->
+    <root level="INFO">
+        <appender-ref ref="CONSOLE" />
+        <appender-ref ref="FILE" />
+    </root>
+
+</configuration>

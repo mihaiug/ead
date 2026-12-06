@@ -3,18 +3,18 @@ package ro.ucv.inf.ead.jpa.model;
 import java.util.Set;
 import java.util.HashSet;
 
-import javax.persistence.CascadeType;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.JoinTable;
-import javax.persistence.ManyToMany;
-import javax.persistence.OneToMany;
-import javax.persistence.OneToOne;
-import javax.persistence.Table;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "students")
@@ -101,7 +101,7 @@ public class Student {
 	public void setCourses(Set<Course> courses) {
 		this.courses = courses;
 	}
-
+	
 	public String toString() {
 		StringBuilder sb = new StringBuilder();
 		sb.append("Student (");
@@ -113,5 +113,91 @@ public class Student {
 		}
 		sb.append(")");
 		return sb.toString();
+	}
+	
+//=========================================================================
+ // Bidirectional Association Helper Methods
+ // =========================================================================
+ // In JPA, bidirectional relationships have two ends: an owning side (which
+ // controls the foreign key / join table in the database) and an inverse side
+ // (mappedBy). Hibernate does not automatically synchronize both sides in JVM
+ // memory when one side is modified.
+ //
+ // Best Practice: Always use these helper methods instead of manipulating the
+ // collections directly (e.g., avoid student.getCourses().add(course)) to
+ // keep the in-memory object graph consistent and prevent subtle persistence bugs.
+
+	/**
+	 * Enrolls this student in the specified course and keeps both sides of the
+	 * bidirectional {@code @ManyToMany} association synchronized in memory.
+	 * <p>
+	 * While JPA/Hibernate only checks the owning side ({@code Student.courses})
+	 * when persisting changes to the database, updating {@code Course.students}
+	 * ensures that the in-memory object graph remains consistent before a
+	 * persistence context flush/clear occurs.
+	 * </p>
+	 *
+	 * @param course the {@link Course} to associate with this student
+	 */
+	public void addCourse(Course course) {
+	  if (course != null) {
+	    this.courses.add(course);
+	    course.getStudents().add(this);
+	  }
+	}
+
+	/**
+	 * Unenrolls this student from the specified course and keeps both sides of the
+	 * bidirectional {@code @ManyToMany} association synchronized in memory.
+	 * <p>
+	 * Removing the reference from both collections prevents stale object references
+	 * in the Persistence Context (first-level cache) and guarantees consistent
+	 * behavior in unit tests and business logic.
+	 * </p>
+	 * 
+	 * @param course the {@link Course} to disassociate from this student
+	 */
+	public void removeCourse(Course course) {
+	  if (course != null) {
+	    this.courses.remove(course);
+	    course.getStudents().remove(this);
+	  }
+	}
+
+
+	/**
+	 * Associates a phone number with this student and synchronizes both sides of
+	 * the bidirectional {@code @OneToMany} / {@code @ManyToOne} association.
+	 * <p>
+	 * In JPA, the {@code @ManyToOne} side ({@code Phone.student}) is typically the
+	 * owning side that holds the foreign key column in the database. Setting both
+	 * {@code this.phones} and {@code phone.setStudent(this)} guarantees that the
+	 * foreign key is persisted properly and keeps the in-memory object graph
+	 * consistent.
+	 *
+	 * @param phone the {@link Phone} to associate with this student
+	 */
+	public void addPhone(Phone phone) {
+	  if (phone != null) {
+	    this.phones.add(phone);
+	    phone.setStudent(this);
+	  }
+	}
+
+	/**
+	 * Removes a phone number from this student and breaks the bidirectional
+	 * {@code @OneToMany} / {@code @ManyToOne} association on both sides.
+	 * <p>
+	 * Setting {@code phone.setStudent(null)} detaches the child entity from its
+	 * parent, which also triggers automatic deletion from the database if
+	 * {@code orphanRemoval = true} is enabled on the {@code @OneToMany} mapping.
+	 *
+	 * @param phone the {@link Phone} to disassociate from this student
+	 */
+	public void removePhone(Phone phone) {
+	  if (phone != null) {
+	    this.phones.remove(phone);
+	    phone.setStudent(null);
+	  }
 	}
 }
