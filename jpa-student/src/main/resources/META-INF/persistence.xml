@@ -1,26 +1,60 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<persistence version="3.0"
+<!--
+  Jakarta Persistence (JPA) 3.2 configuration file.
+-->
+<persistence version="3.2"
   xmlns="https://jakarta.ee/xml/ns/persistence"
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
   xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence
-                      https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd">
+                      https://jakarta.ee/xml/ns/persistence/persistence_3_2.xsd">
 
+  <!--
+    Persistence Unit definition:
+    - name: logical identifier passed to Persistence.createEntityManagerFactory("student-punit")
+    - transaction-type="RESOURCE_LOCAL": transactions are managed manually via EntityTransaction
+      in a standalone Java SE application (as opposed to JTA in a full Jakarta EE server).
+  -->
   <persistence-unit name="student-punit" transaction-type="RESOURCE_LOCAL">
+
+    <!-- JPA implementation provider (Hibernate ORM) -->
     <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+    <!--
+      Managed @Entity classes:
+      In standalone Java SE environments (without Spring), Hibernate 7.x requires entity classes
+      to be explicitly listed here so they are registered in the persistence unit metamodel.
+    -->
+    <class>ro.ucv.inf.ead.jpa.model.Student</class>
+    <class>ro.ucv.inf.ead.jpa.model.Address</class>
+    <class>ro.ucv.inf.ead.jpa.model.Course</class>
+    <class>ro.ucv.inf.ead.jpa.model.Phone</class>
+
     <properties>
-      <!-- Configuring JDBC properties -->
-      <property name="jakarta.persistence.jdbc.url" value="jdbc:mysql://localhost:3306/db_jpa_student" />
+      <!-- Standard Jakarta Persistence JDBC connection properties -->
+      <property name="jakarta.persistence.jdbc.url"
+                value="jdbc:mysql://localhost:3306/db_jpa_student?serverTimezone=UTC&amp;useSSL=false&amp;allowPublicKeyRetrieval=true" />
       <property name="jakarta.persistence.jdbc.user" value="root" />
       <property name="jakarta.persistence.jdbc.password" value="" />
       <property name="jakarta.persistence.jdbc.driver" value="com.mysql.cj.jdbc.Driver" />
 
-      <!-- Hibernate properties -->
-      <!-- In Hibernate 6, the dialect is automatically detected from the JDBC connection -->
-      <!-- <property name="hibernate.dialect" value="org.hibernate.dialect.MySQLDialect" /> -->
-      <!-- <property name="hibernate.dialect" value="org.hibernate.dialect.MariaDBDialect" /> -->
-      <property name="hibernate.hbm2ddl.auto" value="update" /> <!-- Use value="update" if you want to keep existing data -->
+      <!-- Hibernate 7 specific properties -->
+      <!-- Note: hibernate.dialect is automatically detected from the JDBC connection metadata -->
+
+      <!--
+        Schema generation strategy (hibernate.hbm2ddl.auto):
+        - "create": drops and recreates all tables on startup (useful for clean test runs)
+        - "update": updates schema incrementally while preserving existing data
+        - "validate": checks that tables match @Entity mappings without altering the DB (production)
+      -->
+      <property name="hibernate.hbm2ddl.auto" value="create" />
+
+      <!-- Pretty-prints generated SQL statements in logs -->
       <property name="hibernate.format_sql" value="true" />
-      <property name="hibernate.show_sql" value="false" /> <!-- Use value="true" if you want to display SQL queries -->
+
+      <!-- Keep false when SQL logging is controlled via Logback/SLF4J (org.hibernate.SQL logger) -->
+      <property name="hibernate.show_sql" value="false" />
+
+      <!-- Acquires a JDBC connection lazily when needed and holds it until the transaction/session ends -->
       <property name="hibernate.connection.handling_mode" value="DELAYED_ACQUISITION_AND_HOLD" />
     </properties>
   </persistence-unit>
