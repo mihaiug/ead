@@ -20,13 +20,13 @@
 
     <!-- General log level (Spring, other l etc.) -->
     <!-- Root configuration (routes everything  to the file) -->
-    <root level="DEBUG">
+    <root level="INFO">
         <appender-ref ref="CONSOLE" />    
         <appender-ref ref="FILE" />  
     </root>
     
     <!-- Custom level of detail for application's package -->
-    <logger name="ro.ucv.inf.ead.spring" level="OFF"  >
+    <logger name="ro.ucv.inf.ead.spring" level="INFO"  >
         <appender-ref ref="CONSOLE" />
         <appender-ref ref="FILE" />
     </logger>

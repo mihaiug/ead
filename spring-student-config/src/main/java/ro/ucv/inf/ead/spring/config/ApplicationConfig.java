@@ -12,13 +12,13 @@ import ro.ucv.inf.ead.spring.service.StudentServiceImpl;
 @Configuration
 public class ApplicationConfig {
 
-  @Bean(name="studentRepository", initMethod = "init", destroyMethod = "shutdown" )
+  @Bean(name = "studentRepository", initMethod = "init", destroyMethod = "shutdown")
   @Scope("singleton")
   public StudentRepository createStudentRepository() {
     System.out.println("Create studentRepository bean from " + this.getClass().getCanonicalName());
     return new StudentRepositoryImpl();
   }
-  
+
   @Bean("studentService")
   public StudentService createStudentService(StudentRepository studentRepository) {
     return new StudentServiceImpl(studentRepository);

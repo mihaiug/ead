@@ -1,7 +1,7 @@
 Student Enrollment System (using Java Annotations)
 ========================================================
 
-In this example we show how to use the __Spring Framework__ to implement a simple application that manipulates students enrolled to a university.
+In this example we show how to use the __Spring Framework__ to implement a simple application that manipulates students enrolled at a university.
 
 More exactly, we show how can be used the _Repository Pattern_ and a _Service Layer_ to implement an application that provide the following operations:
 
@@ -42,14 +42,13 @@ public class Student {
   }
  
 }
-
 ```
 
 Repository
 ----------
-A __Repository__ provides an conceptual set, so we can work with a simple object that implements an interface which acts like a collection, with more complex querying capability. 
+A __Repository__ provides a conceptual set, so we can work with a simple object that implements an interface which acts like a collection, with more complex querying capability. 
 
-In our case the `StudentRepository` interface provide two basic operations `findAll()` and `addStudent(Student student)`:
+In our case the `StudentRepository` interface provides two basic operations `findAll()` and `addStudent(Student student)`:
 
 ```java
 public interface StudentRepository {
@@ -61,7 +60,7 @@ public interface StudentRepository {
 }
 ``` 
 
-An implementation of this interface that store information in a simple list in memory is the following:
+An implementation of this interface that stores information in a simple list in memory is the following:
 
 ```java
 @Repository("studentRepository")
@@ -128,11 +127,7 @@ public class StudentServiceImpl implements StudentService {
   
   private static final Logger logger = LoggerFactory.getLogger(StudentServiceImpl.class);
   
-  private StudentRepository studentRepository;
-
-  public StudentServiceImpl() {
-    System.out.println("Create StudentServiceImpl using default constructor");
-  }
+  private final StudentRepository studentRepository;
   
   @Autowired
   public StudentServiceImpl(StudentRepository studentRepository) {
@@ -158,16 +153,12 @@ public class StudentServiceImpl implements StudentService {
   public List<Student> getAllEnrolledStudents() {
     return studentRepository.findAll();
   }
-
-  public void setStudentRepository(StudentRepository studentRepository) {
-    this.studentRepository = studentRepository;
-  }
 }
 ```
-
 Spring beans configuration
 --------------------------
-The application beans used by IoC container are described by the following class:
+
+To configure the Spring IoC container without XML, we define a Java configuration class (`ApplicationConfig`) annotated with `@Configuration` and `@ComponentScan`:
 
 ```java
 package ro.ucv.inf.ead.spring.config;
@@ -175,15 +166,64 @@ package ro.ucv.inf.ead.spring.config;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 
-@Configuration
-@ComponentScan("ro.ucv.inf.ead.spring")
-public class ApplicationConfig {
 
+@Configuration
+@ComponentScan(basePackages = "ro.ucv.inf.ead.spring.repository, ro.ucv.inf.ead.spring.service")
+public class ApplicationConfig {
 
 }
 ```
 
-Alternatively, we can use a Spring bean XML configuration file `src/main/resources/applicationContext.xml` that describes the application beans and dependency injection:
+Next, we bootstrap the container in the `Application` class using `AnnotationConfigApplicationContext` inside a try-with-resources block to ensure `@PreDestroy` callbacks are always executed upon shutdown:
+
+```java
+package ro.ucv.inf.ead.spring;
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+
+import ro.ucv.inf.ead.spring.config.ApplicationConfig;
+import ro.ucv.inf.ead.spring.model.Student;
+import ro.ucv.inf.ead.spring.service.StudentService;
+
+public class Application {
+
+  public void process(){
+    /*
+     * Initializes the Spring IoC container. Depending on the configuration strategy,
+     * the container can be bootstrapped in three ways:
+     *
+     * - Java-based Configuration (Modern Standard):
+     *   new AnnotationConfigApplicationContext(ApplicationConfig.class)
+     *   Loads @Configuration classes, applies @ComponentScan and executes @Bean methods (if exists).
+     *
+     * - Annotation-only Package Scan (Zero-Config):
+     *   new AnnotationConfigApplicationContext("ro.ucv.inf.ead.spring")
+     *   Directly scans the specified package(s) for @Component, @Service, @Repository, etc.
+     *
+     * - XML / Hybrid Configuration (Legacy):
+     *   new ClassPathXmlApplicationContext("applicationContext.xml")
+     *   Reads bean definitions (and optional <context:component-scan>) from an XML file.
+     */
+    try (var appContext = new AnnotationConfigApplicationContext(ApplicationConfig.class)) { 
+   
+      StudentService studentService = appContext.getBean("studentService", StudentService.class);
+  
+      studentService.enrollStudent(new Student("Mihai", "Informatics"));
+      studentService.enrollStudent(new Student("Maria", "Informatics"));
+      
+      System.out.println("All enrolled students: " + studentService.getAllEnrolledStudents());
+    } // appContext.close() is called automatically here, triggering @PreDestroy
+ }
+ 
+  public static void main(String[] args) {
+    Application app = new Application();
+    app.process();  
+  }
+
+}
+```
+In older versions of Spring, annotation scanning was enabled via a Spring bean XML configuration file (`src/main/resources/applicationContext.xml`) loaded with `ClassPathXmlApplicationContext`:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -199,7 +239,7 @@ Alternatively, we can use a Spring bean XML configuration file `src/main/resourc
 	<!-- Scans the classpath for annotated components that will be auto-registered 
 		as Spring beans. For example @Repository, @Service, @Controller. Make sure 
 		to set the correct base-package -->
-	<context:component-scan base-package="ro.ucv.inf.ead.spring" />
+	<context:component-scan base-package="ro.ucv.inf.ead.spring.repository, ro.ucv.inf.ead.spring.service" />
 
 </beans>
 ```
@@ -223,7 +263,7 @@ To compile and run the project using STS you must perform the following steps:
 * Run the project:
  - From the `Package Explorer` view select `ro.ucv.inf.ead.spring.Application` class from the `spring-student-annotations` project, right click and select `Run As -> Java Application`
 
- Alternatively, if you use Apache Maven the following commands must executed:
+ Alternatively, if you use Apache Maven the following commands must be executed:
 ``` bat
 cd /d  d:\workspace\spring-student-annotations
 mvn clean package

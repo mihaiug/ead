@@ -27,7 +27,7 @@
     </root>
     
     <!-- Custom level of detail for application's package -->
-    <logger name="ro.ucv.inf.ead.spring" level="OFF"  >
+    <logger name="ro.ucv.inf.ead.spring" level="DEBUG"  >
         <appender-ref ref="CONSOLE" />
         <appender-ref ref="FILE" />
     </logger>

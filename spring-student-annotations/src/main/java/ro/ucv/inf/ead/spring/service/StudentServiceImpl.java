@@ -15,11 +15,7 @@ public class StudentServiceImpl implements StudentService {
   
   private static final Logger logger = LoggerFactory.getLogger(StudentServiceImpl.class);
   
-  private StudentRepository studentRepository;
-
-  public StudentServiceImpl() {
-    System.out.println("Create StudentServiceImpl using default constructor");
-  }
+  private final StudentRepository studentRepository;
   
   @Autowired
   public StudentServiceImpl(StudentRepository studentRepository) {
@@ -44,9 +40,5 @@ public class StudentServiceImpl implements StudentService {
   @Override
   public List<Student> getAllEnrolledStudents() {
     return studentRepository.findAll();
-  }
-
-  public void setStudentRepository(StudentRepository studentRepository) {
-    this.studentRepository = studentRepository;
   }
 }

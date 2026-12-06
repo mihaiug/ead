@@ -4,7 +4,6 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import ro.ucv.inf.ead.spring.model.Student;
 import ro.ucv.inf.ead.spring.repository.StudentRepository;
@@ -14,13 +13,8 @@ public class StudentServiceImpl implements StudentService {
   
   private static final Logger logger = LoggerFactory.getLogger(StudentServiceImpl.class);
   
-  //@Autowired
-  private StudentRepository studentRepository;
+  private final StudentRepository studentRepository;
 
-  public StudentServiceImpl() {
-    System.out.println("Create StudentServiceImpl using default constructor");
-  }
-  
   public StudentServiceImpl(StudentRepository studentRepository) {
     System.out.println("Create StudentServiceImpl using constructor with args");
     this.studentRepository = studentRepository;
@@ -43,9 +37,5 @@ public class StudentServiceImpl implements StudentService {
   @Override
   public List<Student> getAllEnrolledStudents() {
     return studentRepository.findAll();
-  }
-
-  public void setStudentRepository(StudentRepository studentRepository) {
-    this.studentRepository = studentRepository;
   }
 }

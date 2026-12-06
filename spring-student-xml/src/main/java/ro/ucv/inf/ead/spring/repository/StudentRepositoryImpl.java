@@ -17,7 +17,7 @@ public class StudentRepositoryImpl implements StudentRepository {
   
 
   public StudentRepositoryImpl() {
-    logger.debug("Create a {} object.", StudentRepositoryImpl.class.getName());
+    logger.debug("Create a {} object using default constructor.", StudentRepositoryImpl.class.getName());
   }
 
   @Override
