@@ -6,9 +6,11 @@
 >
 > This XML version is maintained strictly for educational and historical comparison purposes. For new projects, **Java Config is strongly recommended**.
 
+ 👉 See the modern equivalent in the companion project: **[`springmvc-todo-html`](../springmvc-todo-html)**.
+
 ## Application Description
 
-In this tutorial, we implement a full-stack web application that manages a list of tasks assigned to users, demonstrating a classic layered Spring MVC architecture (**Controller → Service → Repository → Database**).
+In this example, we implement a full-stack web application that manages a list of tasks assigned to users, demonstrating a classic layered Spring MVC architecture (**Controller → Service → Repository → Database**).
 
 ### Functional Requirements
 
@@ -39,12 +41,10 @@ Each **User** is characterized by the following attributes:
 * **Email** – the user's unique email address;
 * **Password** – the user's password (hashed using Spring Security's `BCryptPasswordEncoder` before persistence).
 
-
-
 ## Technologies Used
 
 * **Java:** JDK 17+
-* **Jakarta EE:** Jakarta EE 10 (Servlet 6.0, Jakarta Persistence 3.1, Jakarta Validation 3.0, Jakarta Tags / JSTL 3.0)
+* **Jakarta EE:** Jakarta EE 10 / 11 (Servlet 6.0, Jakarta Persistence 3.2, Jakarta Validation 3.1, Jakarta Tags / JSTL 3.0)
 * **Spring Framework:** Spring 7 / Spring MVC 7
 * **Data Access:** Spring Data JPA 4 & Hibernate ORM 7
 * **Security Utilities:** Spring Security Crypto (`BCryptPasswordEncoder`)
@@ -110,7 +110,7 @@ mvn clean package
 
 ### 3. Deploying and Running the Application
 
-Because this application targets **Jakarta EE 10 (`jakarta.servlet.*`)**, it requires a Jakarta EE 10-compatible Servlet container such as **Apache Tomcat 10.1+** or **Eclipse Jetty 12+**.
+Because this application targets **Jakarta EE (`jakarta.servlet.*`, `jakarta.persistence.*`)**, it requires a Jakarta EE-compatible Servlet container such as **Apache Tomcat 10.1+** or **Eclipse Jetty 12+**.
 
 #### Option A: Running with Maven Embedded Jetty
 
@@ -120,7 +120,7 @@ You can run the application directly from the command line without installing an
 mvn jetty:run
 ```
 
-Once started, open your browser and navigate to: [http://localhost:8000/todo/](http://localhost:8000/todo/)
+Once started, open your browser and navigate to: [http://localhost:8000/todo-xmlconfig/](http://localhost:8000/todo-xmlconfig/)
 
 #### Option B: Deploying on Apache Tomcat 10.1+
 
@@ -128,7 +128,7 @@ Once started, open your browser and navigate to: [http://localhost:8000/todo/](h
   1. Configure an **Apache Tomcat v10.1** server runtime in the *Servers* view.
   2. Right-click the project $\rightarrow$ **Run As** $\rightarrow$ **Run on Server**.
 * **Manual Deployment:**
-  1. Copy `target/todo.war` into Tomcat's `webapps/` directory.
+  1. Copy `target/todo-xmlconfig.war` into Tomcat's `webapps/` directory.
   2. Start Tomcat (`bin/startup.sh` or `bin\startup.bat`).
 
-Once started, open your browser and navigate to: [http://localhost:8080/todo/](http://localhost:8080/todo/)
+Once started, open your browser and navigate to: [http://localhost:8080/todo-xmlconfig/](http://localhost:8080/todo-xmlconfig/)

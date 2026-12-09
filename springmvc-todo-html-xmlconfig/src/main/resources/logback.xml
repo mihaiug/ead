@@ -10,7 +10,7 @@
 
   <!-- 2. Rolling file output (max 10MB per file, keeps last 5 files) -->
   <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-    <file>logs/helloworld.log</file>
+    <file>logs/todo.log</file>
     <encoder>
       <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level %logger{36} - %msg%n</pattern>
     </encoder>
@@ -23,14 +23,27 @@
 
   <!-- Detailed logs (DEBUG) only for our application classes -->
   <logger name="ro.ucv.inf.ead" level="DEBUG" />
-  
+
   <!-- Framework & Server log levels -->
   <logger name="org.springframework" level="INFO" />
   <logger name="org.springframework.web" level="DEBUG" />
   <logger name="org.eclipse.jetty" level="INFO" />
   <logger name="org.apache.catalina" level="INFO" />
 
-  <!-- Keep framework logs clean (INFO) -->
+  <!-- General Hibernate logging -->
+  <logger name="org.hibernate" level="INFO" />
+
+  <!-- Log generated SQL statements (requires DEBUG level in Hibernate 6+) -->
+  <logger name="org.hibernate.SQL" level="DEBUG" />
+
+  <!-- Log JDBC bind parameter values (requires TRACE level in Hibernate 6+) -->
+  <logger name="org.hibernate.orm.jdbc.bind" level="OFF" />
+
+  <!-- Optional: uncomment the line below to also log values extracted from ResultSets -->
+  <!-- <logger name="org.hibernate.orm.jdbc.extract" level="TRACE" /> -->
+
+
+  <!-- Root configuration. Keep framework logs clean (INFO) -->
   <root level="INFO">
     <appender-ref ref="CONSOLE" />
     <appender-ref ref="FILE" />
