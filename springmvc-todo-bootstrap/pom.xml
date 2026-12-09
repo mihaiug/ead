@@ -1,14 +1,15 @@
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>ro.ucv.inf.ead</groupId>
-	<artifactId>todo</artifactId>
+	<artifactId>todo-bootstrap</artifactId>
 	<version>0.0.2-SNAPSHOT</version>
 
 	<packaging>war</packaging>
 
 	<name>ToDo List - Spring MVC Web application</name>
-	<description>ToDo List - Spring MVC Web application (Bootstrap HTML Interface Version)</description>
+	<description>ToDo List - Spring MVC Web application (Clean HTML Interface Version)</description>
 
 	<organization>
 		<name>Department of Computer Science</name>
@@ -17,35 +18,36 @@
 
 	<properties>
 		<!-- Generic properties -->
-		<java.version>1.8</java.version>
+		<maven.compiler.release>17</maven.compiler.release>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-		<!-- Spring -->
-		<spring-framework.version>5.3.39</spring-framework.version>
-		<spring-data-jpa.version>2.7.18</spring-data-jpa.version>
-		<spring-security.version>5.8.16</spring-security.version>
+		<!-- Spring 7 & Spring Data JPA 4 -->
+		<spring-framework.version>7.0.11</spring-framework.version>
+		<spring-data-jpa.version>4.0.2</spring-data-jpa.version>
+		<spring-security.version>7.0.1</spring-security.version>
 
-		<!-- Persistence -->
-		<hibernate.version>5.6.15.Final</hibernate.version>
-		<jta.version>1.1</jta.version>
-		<mysql-connector-java.version>9.1.0</mysql-connector-java.version>
+		<!-- Persistence (Hibernate 7 & Jakarta Persistence 3.2) -->
+		<hibernate.version>7.4.17.Final</hibernate.version>
+		<jakarta.persistence-api.version>3.2.0</jakarta.persistence-api.version>
+		<jakarta.transaction-api.version>2.0.1</jakarta.transaction-api.version>
+		<mysql-connector-j.version>9.7.0</mysql-connector-j.version>
 
-		<!-- Logging -->
-		<slf4j.version>1.7.25</slf4j.version>
-		<slf4j-log4j12.version>1.7.25</slf4j-log4j12.version>
+		<!-- Logging (SLF4J 2.x + Logback Classic) -->
+		<slf4j.version>2.0.19</slf4j.version>
+		<logback.version>1.6.8</logback.version>
 
-		<!-- Servlet -->
-		<servletapi.version>3.1.0</servletapi.version>
-		<jstl.version>1.2</jstl.version>
-		<jsp-api.version>2.1</jsp-api.version>
+		<!-- Jakarta EE 10 (Servlet 6.0, JSP 3.1, JSTL 3.0) -->
+		<servletapi.version>6.0.0</servletapi.version>
+		<jsp-api.version>3.1.0</jsp-api.version>
+		<jstl.version>3.0.1</jstl.version>
 
 		<!-- Hibernate's Bean Validation - Needed for form validation -->
-		<hibernate-validator.version>6.1.6.Final</hibernate-validator.version>
+		<hibernate-validator.version>9.0.0.Final</hibernate-validator.version>
 
 		<!-- Maven Plugin versions -->
-		<maven-compiler-plugin.version>3.10.1</maven-compiler-plugin.version>
-		<maven-war-plugin.version>3.3.2</maven-war-plugin.version>
-		<jetty-maven-plugin.version>9.4.35.v20201120</jetty-maven-plugin.version>
+		<maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
+		<maven-war-plugin.version>3.4.0</maven-war-plugin.version>
+		<jetty.version>12.0.16</jetty.version>
 
 		<jetty.http.port>8000</jetty.http.port>
 	</properties>
@@ -53,60 +55,41 @@
 	<dependencies>
 		<!-- For compile only, your container should have this -->
 		<dependency>
-			<groupId>javax.servlet</groupId>
-			<artifactId>javax.servlet-api</artifactId>
+			<groupId>jakarta.servlet</groupId>
+			<artifactId>jakarta.servlet-api</artifactId>
 			<version>${servletapi.version}</version>
 			<scope>provided</scope>
 		</dependency>
-			
+
 		<dependency>
-			<groupId>javax.servlet.jsp</groupId>
-			<artifactId>jsp-api</artifactId>
+			<groupId>jakarta.servlet.jsp</groupId>
+			<artifactId>jakarta.servlet.jsp-api</artifactId>
 			<version>${jsp-api.version}</version>
 			<scope>provided</scope>
 		</dependency>
 
-		<!-- JSTL Tags library API -->
+		<!-- JSTL 3.0 API & GlassFish Implementation -->
 		<dependency>
-			<groupId>javax.servlet</groupId>
-			<artifactId>jstl</artifactId>
-			<version>${jstl.version}</version>
-			<scope>runtime</scope>
+			<groupId>jakarta.servlet.jsp.jstl</groupId>
+			<artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
+			<version>3.0.0</version>
 		</dependency>
-		
-		<!-- JSTL Implementation -->		
 		<dependency>
 			<groupId>org.glassfish.web</groupId>
-			<artifactId>jstl-impl</artifactId>
+			<artifactId>jakarta.servlet.jsp.jstl</artifactId>
 			<version>${jstl.version}</version>
-			<exclusions>
-				<exclusion>
-					<artifactId>servlet-api</artifactId>
-					<groupId>javax.servlet</groupId>
-				</exclusion>
-				<exclusion>
-					<groupId>javax.servlet.jsp</groupId>
-					<artifactId>jsp-api</artifactId>					
-				</exclusion>
-				<exclusion>
-					<groupId>javax.servlet.jsp.jstl</groupId>
-					<artifactId>jstl-api</artifactId>					
-				</exclusion>
-			</exclusions>
-			<scope>provided</scope>
 		</dependency>
-		
-		<!-- Logging with SLF4J & LogBack -->
+
+		<!-- Logging with SLF4J & Logback -->
 		<dependency>
 			<groupId>org.slf4j</groupId>
 			<artifactId>slf4j-api</artifactId>
 			<version>${slf4j.version}</version>
-			<scope>compile</scope>
 		</dependency>
 		<dependency>
-			<groupId>org.slf4j</groupId>
-			<artifactId>slf4j-log4j12</artifactId>
-			<version>${slf4j-log4j12.version}</version>
+			<groupId>ch.qos.logback</groupId>
+			<artifactId>logback-classic</artifactId>
+			<version>${logback.version}</version>
 		</dependency>
 
 		<!-- Spring Framework -->
@@ -120,9 +103,9 @@
 		<dependency>
 			<groupId>org.springframework</groupId>
 			<artifactId>spring-webmvc</artifactId>
-			<version>${spring-framework.version}</version>			
+			<version>${spring-framework.version}</version>
 		</dependency>
-		
+
 		<!-- Spring Security -->
 		<dependency>
 			<groupId>org.springframework.security</groupId>
@@ -134,13 +117,12 @@
 			<artifactId>spring-security-config</artifactId>
 			<version>${spring-security.version}</version>
 		</dependency>
-
 		<dependency>
 			<groupId>org.springframework.security</groupId>
 			<artifactId>spring-security-taglibs</artifactId>
 			<version>${spring-security.version}</version>
 		</dependency>
-		
+
 		<!-- JPA Spring Framework Dependencies -->
 		<dependency>
 			<groupId>org.springframework</groupId>
@@ -151,54 +133,49 @@
 			<groupId>org.springframework</groupId>
 			<artifactId>spring-orm</artifactId>
 			<version>${spring-framework.version}</version>
-		</dependency>	
-			<!-- Spring Data JPA -->
+		</dependency>
+
+		<!-- Spring Data JPA -->
 		<dependency>
 			<groupId>org.springframework.data</groupId>
 			<artifactId>spring-data-jpa</artifactId>
-			<version>${spring-data-jpa.version}</version>			
-		</dependency>	
-		<dependency>
-			<groupId>javax.transaction</groupId>
-			<artifactId>jta</artifactId>
-			<version>${jta.version}</version>
+			<version>${spring-data-jpa.version}</version>
 		</dependency>
-		
-		
-		<!-- JPA Implementation Dependencies -->
-		<dependency>
-			<groupId>org.hibernate</groupId>
-			<artifactId>hibernate-entitymanager</artifactId>
-			<version>${hibernate.version}</version>
-			<!-- 
-			 Remove the el-api.jar to avoid java.lang.LinkageError.
-			 This error occurs because Tomcat 7 already include el-api.jar 
-			--> 
-			<exclusions>
-				<exclusion>
-					<groupId>javax.el</groupId>
-					<artifactId>el-api</artifactId>
-				</exclusion>
-			</exclusions>
 
+		<!-- Jakarta Persistence & Transaction APIs -->
+		<dependency>
+			<groupId>jakarta.persistence</groupId>
+			<artifactId>jakarta.persistence-api</artifactId>
+			<version>${jakarta.persistence-api.version}</version>
 		</dependency>
-		
+		<dependency>
+			<groupId>jakarta.transaction</groupId>
+			<artifactId>jakarta.transaction-api</artifactId>
+			<version>${jakarta.transaction-api.version}</version>
+		</dependency>
+
+		<!-- JPA Implementation (Hibernate 7) -->
+		<dependency>
+			<groupId>org.hibernate.orm</groupId>
+			<artifactId>hibernate-core</artifactId>
+			<version>${hibernate.version}</version>
+		</dependency>
+
 		<!-- JDBC MySQL Connector -->
 		<dependency>
 			<groupId>com.mysql</groupId>
 			<artifactId>mysql-connector-j</artifactId>
-			<version>${mysql-connector-java.version}</version>
+			<version>${mysql-connector-j.version}</version>
 		</dependency>
-		
 
-		<!-- Bean Validation (JSR-303) reference implementation -->
+		<!-- Jakarta Bean Validation 3.1 reference implementation -->
 		<dependency>
 			<groupId>org.hibernate.validator</groupId>
 			<artifactId>hibernate-validator</artifactId>
 			<version>${hibernate-validator.version}</version>
 		</dependency>
-		
 	</dependencies>
+
 	<build>
 		<finalName>${project.artifactId}</finalName>
 		<plugins>
@@ -207,35 +184,32 @@
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>
 				<version>${maven-compiler-plugin.version}</version>
-				<configuration>
-					<source>${java.version}</source>
-					<target>${java.version}</target>
-				</configuration>
 			</plugin>
-			
+
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-war-plugin</artifactId>
 				<version>${maven-war-plugin.version}</version>
+				<configuration>
+					<failOnMissingWebXml>false</failOnMissingWebXml>
+				</configuration>
 			</plugin>
 
-			<!-- Jetty Plugin to allow running application with mvn jetty:run -->
+			<!-- Jetty 12 (EE10) Plugin to allow running application with mvn jetty:run -->
 			<plugin>
-				<groupId>org.eclipse.jetty</groupId>
-				<artifactId>jetty-maven-plugin</artifactId>
-				<version>${jetty-maven-plugin.version}</version>
+				<groupId>org.eclipse.jetty.ee10</groupId>
+				<artifactId>jetty-ee10-maven-plugin</artifactId>
+				<version>${jetty.version}</version>
 				<configuration>
 					<webApp>
 						<contextPath>/${project.artifactId}</contextPath>
 					</webApp>
-					<scanIntervalSeconds>2</scanIntervalSeconds>
+					<scan>2</scan>
 					<httpConnector>
-						<!--host>localhost</host -->
 						<port>${jetty.http.port}</port>
 					</httpConnector>
 				</configuration>
 			</plugin>
 		</plugins>
 	</build>
-
 </project>

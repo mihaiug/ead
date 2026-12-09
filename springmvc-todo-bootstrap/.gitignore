@@ -24,3 +24,5 @@
 # Maven
 log/
 target/
+#Logs
+logs/

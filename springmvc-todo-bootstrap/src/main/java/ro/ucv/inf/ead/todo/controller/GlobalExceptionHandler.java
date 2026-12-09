@@ -1,6 +1,6 @@
 package ro.ucv.inf.ead.todo.controller;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,7 +18,7 @@ class GlobalExceptionHandler {
 
   @ExceptionHandler(value = Exception.class)
   public ModelAndView defaultErrorHandler(HttpServletRequest req, Exception e) throws Exception {
-    logger.error("Process error: {}", e.getMessage());
+    logger.error("Process error: " + e.getMessage());
 
     // If the exception is annotated with @ResponseStatus rethrow it and let
     // the framework handle it - like the OrderNotFoundException example

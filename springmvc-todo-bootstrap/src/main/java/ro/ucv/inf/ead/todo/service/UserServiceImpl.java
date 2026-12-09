@@ -4,10 +4,8 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import ro.ucv.inf.ead.todo.exception.DuplicateRecordException;
@@ -16,12 +14,16 @@ import ro.ucv.inf.ead.todo.model.User;
 import ro.ucv.inf.ead.todo.repository.UserRepository;
 
 @Service("userService")
+@Transactional(readOnly = true)
 public class UserServiceImpl implements UserService {
 
   private static final Logger logger = LoggerFactory.getLogger(UserServiceImpl.class);
 
-  @Autowired
-  private UserRepository userRepository;
+  private final UserRepository userRepository;
+
+  public UserServiceImpl(UserRepository userRepository) {
+    this.userRepository = userRepository;
+  }
 
   @Override
   public User findUser(Long userId) {
@@ -48,8 +50,7 @@ public class UserServiceImpl implements UserService {
       logger.error(errorMessage);
       throw new DuplicateRecordException(errorMessage);
     }
-    userRepository.save(user);
-    return user;
+    return userRepository.save(user);
   }
 
   @Override
@@ -64,26 +65,32 @@ public class UserServiceImpl implements UserService {
 
     // Check if email was changed.
     if (!existingUser.getEmail().equals(user.getEmail())) {
-      // Email changed, check again if new email already exists
+      // Email changed, check again if new email already exists.
       if (userRepository.findByEmail(user.getEmail()) != null) {
         String errorMessage = "The new email address already used by another user: " + user.getEmail();
         logger.error(errorMessage);
         throw new DuplicateRecordException(errorMessage);
       }
     }
-    if (user.getPassword() == null) {
-      // if password is null keep the existing password
-      user.setPassword(existingUser.getPassword());
+
+    // Copy all matching properties from the detached user object into the managed entity,
+    // automatically supporting any new fields added to User in the future.
+    // We ignore "id", "tasks" (to preserve the existing collection), and "password" (handled separately below).
+    BeanUtils.copyProperties(user, existingUser, "id", "tasks", "password");
+
+    if (user.getPassword() != null) {
+      // Update password only if a new non-null password was provided; otherwise keep the existing password.
+      existingUser.setPassword(user.getPassword());
     }
 
-    return userRepository.save(user);
+    return userRepository.save(existingUser);
   }
 
   @Override
   @Transactional
   public void delete(Long userId) {
     User user = userRepository.findById(userId).orElse(null);
-    logger.debug("Delete user with id: " + userId);
+    logger.debug("Delete user with id: {}", userId);
     if (user != null) {
       userRepository.delete(user);
     } else {

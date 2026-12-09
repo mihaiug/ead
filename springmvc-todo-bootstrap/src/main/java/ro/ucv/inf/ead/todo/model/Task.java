@@ -1,19 +1,17 @@
 package ro.ucv.inf.ead.todo.model;
 
-import java.util.Date;
+import java.time.LocalDate;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 
 import org.springframework.format.annotation.DateTimeFormat;
 
@@ -31,10 +29,9 @@ public class Task {
   @Column(length = 512)
   private String description;
 
-  @Temporal(TemporalType.DATE)
   @DateTimeFormat(pattern = "dd-MM-yyyy")
   @Column(name = "dueDate")
-  private Date dueDate;
+  private LocalDate dueDate;
 
   @Enumerated(EnumType.STRING)
   @Column(name = "status")
@@ -45,7 +42,6 @@ public class Task {
   private User user;
 
   public Task() {
-
   }
 
   public Long getId() {
@@ -72,11 +68,11 @@ public class Task {
     this.description = description;
   }
 
-  public Date getDueDate() {
+  public LocalDate getDueDate() {
     return dueDate;
   }
 
-  public void setDueDate(Date dueDate) {
+  public void setDueDate(LocalDate dueDate) {
     this.dueDate = dueDate;
   }
 
@@ -96,19 +92,19 @@ public class Task {
     this.user = user;
   }
 
+  @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
     sb.append("Task[");
-    sb.append("id=" + id);
-    sb.append(", name=" + name);
-    sb.append(", description=" + description);
-    sb.append(", status =" + status);
+    sb.append("id=").append(id);
+    sb.append(", name=").append(name);
+    sb.append(", description=").append(description);
+    sb.append(", status=").append(status);
     if (getUser() != null) {
-      sb.append(", userId =" + getUser().getId());
+      sb.append(", userId=").append(getUser().getId());
     }
     sb.append("]");
     return sb.toString();
-
   }
 
   public static enum Status {
@@ -124,5 +120,4 @@ public class Task {
       return displayName;
     }
   }
-
 }
