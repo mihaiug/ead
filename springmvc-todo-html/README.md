@@ -1,23 +1,21 @@
-# ToDo List - Spring MVC Web Application (XML Configuration Version)
+# ToDo List - Spring MVC Web Application (JavaConfig Version)
 
-> **Important Configuration Notice (Legacy / Deprecated Style):**
+> **Modern Java-Based Configuration (`@Configuration` / JavaConfig):**
 >
-> This version uses **XML-based Spring configuration** (`web.xml`, `todo-dispatcher-servlet.xml`, `applicationContext.xml`, `jpaContext.xml`). In modern Spring Framework (Spring 6 / Spring 7+) and Jakarta EE 10+ applications, **XML configuration is considered legacy/deprecated** in favor of **Java-based configuration (`@Configuration` / Java Config)** and `WebApplicationInitializer`, which provide compile-time type safety, easier refactoring, and cleaner integration with Spring Boot.
->
-> This XML version is maintained strictly for educational and historical comparison purposes. For new projects, **Java Config is strongly recommended**.
-
+> This project uses **100% Java-based Spring configuration** (`WebAppInitializer`, `RootConfig`, `JpaConfig`, `WebMvcConfig`) along with externalized properties (`application.properties`), replacing legacy XML descriptors (`web.xml`, `applicationContext.xml`, `jpaContext.xml`, etc.). 
 ## Application Description
 
-In this tutorial, we implement a full-stack web application that manages a list of tasks assigned to users, demonstrating a classic layered Spring MVC architecture (**Controller → Service → Repository → Database**).
+In this example, we implement a full-stack web application that manages a list of tasks assigned to users, demonstrating a classic layered Spring MVC architecture (**Controller → Service → Repository → Database**).
 
 ### Functional Requirements
 
 1. **Users Management:** List all users, add a new user, edit user details (preserving the existing password if left blank), delete a user (protected against foreign key violations if tasks are assigned), and view tasks filtered by a specific user.
 2. **Tasks Management:** List all tasks, filter tasks by assigned user, add a new task, edit an existing task (including status updates), and delete a task.
 
-*(Note: This version uses `PasswordEncoder` for secure password storage, while full form-based authentication/authorization can be layered on top using Spring Security.)*
+*(Note: This version uses `PasswordEncoder` (`BCryptPasswordEncoder`) for secure password storage, while full form-based authentication/authorization can be layered on top using Spring Security.)*
 
 ### Database & Schema Domain Model
+
 The following diagram illustrates the relational database schema (`users` and `tasks` tables with a one-to-many foreign key relationship):
 
 ![Database Schema](db-todo-schema.png "ToDo Database Schema")
@@ -39,12 +37,10 @@ Each **User** is characterized by the following attributes:
 * **Email** – the user's unique email address;
 * **Password** – the user's password (hashed using Spring Security's `BCryptPasswordEncoder` before persistence).
 
-
-
 ## Technologies Used
 
 * **Java:** JDK 17+
-* **Jakarta EE:** Jakarta EE 10 (Servlet 6.0, Jakarta Persistence 3.1, Jakarta Validation 3.0, Jakarta Tags / JSTL 3.0)
+* **Jakarta EE:** Jakarta EE 10 / 11 (Servlet 6.0, Jakarta Persistence 3.2, Jakarta Validation 3.1, Jakarta Tags / JSTL 3.0)
 * **Spring Framework:** Spring 7 / Spring MVC 7
 * **Data Access:** Spring Data JPA 4 & Hibernate ORM 7
 * **Security Utilities:** Spring Security Crypto (`BCryptPasswordEncoder`)
@@ -55,25 +51,27 @@ Each **User** is characterized by the following attributes:
 
 ## Project Architecture & Structure
 
-The project follows the standard Maven web application layout, separating Java source code, XML configuration files, and JSP view templates into clear directories:
+The project follows the standard Maven web application layout without `web.xml`, organizing Java configuration classes, domain layers, externalized properties, and JSP views into clear packages:
 
 ```text
 src/main
 ├── java/ro/ucv/inf/ead/todo
-│   ├── controller   # Spring MVC @Controller classes (UserController, TaskController, HomeController)
-│   ├── dto          # Data Transfer Objects with Jakarta Bean Validation annotations (UserDTO, TaskDTO)
-│   ├── exception    # Custom domain exceptions (RecordNotFoundException, DuplicateRecordException)
-│   ├── model        # JPA @Entity classes (User, Task)
-│   ├── repository   # Spring Data JPA repositories (UserRepository, TaskRepository)
-│   └── service      # Business logic and @Transactional boundaries (UserServiceImpl, TaskServiceImpl)
+│   ├── config
+│   │   ├── WebAppInitializer.java   # Programmatic Servlet 3.0+ initializer (replaces web.xml)
+│   │   ├── RootConfig.java          # Root ApplicationContext: services, security, @Import(JpaConfig)
+│   │   ├── JpaConfig.java           # DataSource, EntityManagerFactory (Hibernate 7), TransactionManager
+│   │   └── WebMvcConfig.java        # DispatcherServlet context: @EnableWebMvc, ViewResolver, static resources
+│   ├── controller                   # Spring MVC @Controller classes (UserController, TaskController, HomeController)
+│   ├── dto                          # Data Transfer Objects with Jakarta Bean Validation annotations (UserDTO, TaskDTO)
+│   ├── exception                    # Custom domain exceptions (RecordNotFoundException, DuplicateRecordException)
+│   ├── model                        # JPA @Entity classes (User, Task)
+│   ├── repository                   # Spring Data JPA repositories (UserRepository, TaskRepository)
+│   └── service                      # Business logic and @Transactional boundaries (UserServiceImpl, TaskServiceImpl)
 ├── resources
-│   ├── applicationContext.xml       # Root application context (shared beans such as PasswordEncoder)
-│   ├── jpaContext.xml               # DataSource, EntityManagerFactory (Hibernate 7), TransactionManager, JPA Repositories
-│   └── todo-dispatcher-servlet.xml  # Spring MVC component scan, ViewResolver, validation, and static resources
+│   └── application.properties       # Externalized JDBC connection and Hibernate settings
 └── webapp
     └── WEB-INF
-        ├── jsp                      # JSP views (users.jsp, tasks.jsp, add/update forms, header/footer)
-        └── web.xml                  # Front Controller (DispatcherServlet) & CharacterEncodingFilter declarations
+        └── jsp                      # JSP views (users.jsp, tasks.jsp, add/update forms, header/footer)
 ```
 
 ## Application Setup & Running Instructions
@@ -86,16 +84,18 @@ Create a MySQL database named `db_todo` with UTF-8 (`utf8mb4`) support:
 CREATE DATABASE db_todo CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-Optionally, create a dedicated database user. By default, the project connects using `root` with an empty password. You can update the connection parameters in `src/main/resources/jpaContext.xml`:
+Optionally, create a dedicated database user. By default, the project connects using `root` with an empty password. You can adjust the connection parameters and Hibernate properties in `src/main/resources/application.properties`:
 
-```xml
-<!-- The database connection details -->
-<bean id="dataSource" class="org.springframework.jdbc.datasource.DriverManagerDataSource">
-    <property name="driverClassName" value="com.mysql.cj.jdbc.Driver" />
-    <property name="url" value="jdbc:mysql://localhost:3306/db_todo?useSSL=false&amp;allowPublicKeyRetrieval=true&amp;serverTimezone=UTC" />
-    <property name="username" value="root" />
-    <property name="password" value="" />
-</bean>
+```properties
+db.driver=com.mysql.cj.jdbc.Driver
+db.url=jdbc:mysql://localhost:3306/db_todo?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
+db.username=root
+db.password=
+
+hibernate.hbm2ddl.auto=update
+hibernate.show_sql=false
+hibernate.format_sql=true
+hibernate.highlight_sql=true
 ```
 
 *(Hibernate is configured with `hibernate.hbm2ddl.auto=update`, so the `users` and `tasks` tables are created automatically on first startup.)*
@@ -110,7 +110,7 @@ mvn clean package
 
 ### 3. Deploying and Running the Application
 
-Because this application targets **Jakarta EE 10 (`jakarta.servlet.*`)**, it requires a Jakarta EE 10-compatible Servlet container such as **Apache Tomcat 10.1+** or **Eclipse Jetty 12+**.
+Because this application targets **Jakarta EE (`jakarta.servlet.*`, `jakarta.persistence.*`)**, it requires a Jakarta EE-compatible Servlet container such as **Apache Tomcat 10.1+** or **Eclipse Jetty 12+**.
 
 #### Option A: Running with Maven Embedded Jetty
 
@@ -125,8 +125,9 @@ Once started, open your browser and navigate to: [http://localhost:8000/todo/](h
 #### Option B: Deploying on Apache Tomcat 10.1+
 
 * **From Spring Tool Suite (STS) / Eclipse:**
-  1. Configure an **Apache Tomcat v10.1** server runtime in the *Servers* view.
-  2. Right-click the project $\rightarrow$ **Run As** $\rightarrow$ **Run on Server**.
+  1. Ensure the MySQL service is started.
+  2. Configure an **Apache Tomcat v10.1** server runtime in the *Servers* view.
+  3. Right-click the project $\rightarrow$ **Run As** $\rightarrow$ **Run on Server**.
 * **Manual Deployment:**
   1. Copy `target/todo.war` into Tomcat's `webapps/` directory.
   2. Start Tomcat (`bin/startup.sh` or `bin\startup.bat`).
