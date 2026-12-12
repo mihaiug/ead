@@ -32,12 +32,7 @@ public class JPAApplicationRead {
       } else {
         logger.warn("Student with id 1 not found");
       }
-
-      //Retrieve all students using TypedQuery
-      TypedQuery<Student> allStudentsQuery = em.createQuery("SELECT s FROM Student s", Student.class);
-      List<Student> students = allStudentsQuery.getResultList();
-      logger.info("List of all students: {}", students);
-
+      
       // Find course with id 1
       Course c = em.find(Course.class, 1L);
       if (c != null) {
@@ -48,13 +43,43 @@ public class JPAApplicationRead {
         logger.warn("Course with id 1 not found");
       }
 
+      //Retrieve all students using TypedQuery
+      TypedQuery<Student> allStudentsQuery = em.createQuery("SELECT s FROM Student s", Student.class);
+      List<Student> students = allStudentsQuery.getResultList();
+      logger.info("List of all students: {}", students);
+
+     
+      // Retrieve all courses using a simple TypedQuery (students collection remains LAZY)
+      TypedQuery<Course> allCoursesQuery = em.createQuery("SELECT c FROM Course c", Course.class);
+      List<Course> courses = allCoursesQuery.getResultList();
+
+      logger.info("List of all courses:");
+      for (Course course : courses) {
+        // Accessing course.getStudents().size() forces Hibernate to execute a separate SELECT on student_courses for each course => (N+1 queries)
+        int numberOfStudents = course.getStudents().size();
+        logger.info("\t Course '{}' has {} enrolled students", course.getName(), numberOfStudents);
+      }
+      
+      // Retrieve all courses and eagerly fetch their enrolled students in a single SQL query
+      // (LEFT JOIN FETCH avoids the N+1 select problem and still includes courses with 0 students)
+      TypedQuery<Course> coursesWithStudentsQuery = em.createQuery(
+          "SELECT DISTINCT c FROM Course c LEFT JOIN FETCH c.students", Course.class);
+      List<Course> allCoursesWithStudents = coursesWithStudentsQuery.getResultList();
+
+      logger.info("List of all courses (with enrolled students):");
+      for (Course course : allCoursesWithStudents) {
+        // c.getStudents() is already initialized in memory — no extra SQL query is executed here
+        int numberOfStudents = course.getStudents().size();
+        logger.info("\t Course '{}' has {} enrolled students", course.getName(), numberOfStudents);
+      }
+      
       // Filter students by city using an INNER JOIN (since WHERE a.city = :city excludes null addresses anyway)
-      TypedQuery<Student> cityQuery = em.createQuery("SELECT s FROM Student s JOIN s.address a WHERE a.city = :city",
-          Student.class);
+      TypedQuery<Student> cityQuery = em.createQuery("SELECT s FROM Student s JOIN s.address a WHERE a.city = :city", Student.class);
       cityQuery.setParameter("city", "Craiova");
       List<Student> studentsFromCity = cityQuery.getResultList();
 
       logger.info("Students from Craiova: {}", studentsFromCity);
+      
     }
 
     logger.info("End application");
