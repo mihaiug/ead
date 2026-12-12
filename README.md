@@ -34,8 +34,10 @@ Examples
      - [JPA Student Demo Application](jpa-student)
      - [Spring JPA Student Demo Application](jpa-student-spring)
      - [Spring Data JPA Student Demo Application](jpa-student-spring-data)
-11. Spring Framework
+10. Spring Framework MVC
      - [Spring MVC - Hello World (XML Configuration)](springmvc-helloworld-xml)
      - [Spring MVC - Hello World (Java Configuration)](springmvc-helloworld-javaconfig)
      - [ToDo List - Spring MVC Web application (Clean HTML Interface Version)](springmvc-todo-html)
      - [ToDo List - Spring MVC Web application (Bootstrap Interface Version)](springmvc-todo-bootstrap)
+11. Spring Boot
+     - [ToDo List - Spring Boot Web application](springboot-todo)
